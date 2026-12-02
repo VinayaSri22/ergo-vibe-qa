@@ -49,6 +49,17 @@ Switching later is just changing `ERGO_VIBE_QA_PROVIDER` back to `bedrock`. Flag
 | `ERGO_VIBE_QA_LOCAL_BASE_URL` | `http://localhost:11434/v1` | OpenAI-compatible base URL |
 | `ERGO_VIBE_QA_LOCAL_API_KEY` | `not-needed` | Only if your local server requires a key |
 
+## Reports
+
+Every run writes two files next to each other (`--output ergo-report.md` by default):
+
+- `ergo-report.md`: Markdown report with `curl` reproducers and a copy-paste benchmark snippet.
+- `ergo-report.html`: self-contained HTML (inline CSS, no external assets) with metric cards, findings, and the full HTTP probe log. Disable with `--no-html`.
+
+## Benchmarking with planted bugs
+
+`benchmarks/cv-craft-planted-bugs.md` lists 7 bugs planted on the `qa/ergo-planted-bugs` branch of a real app, with a scoring table (recall, false positives, duplicates) for comparing models on the same target. The ground truth lives outside the target repo so the model can't read it.
+
 ## What It Catches
 
 - **`UNHANDLED_500`**: empty JSON bodies, `null` fields, wrong types, malformed payloads, or missing DB IDs that cause crashes.

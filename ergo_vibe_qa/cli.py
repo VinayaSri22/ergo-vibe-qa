@@ -23,7 +23,7 @@ from .backends import (
     ModelBackend,
 )
 from .context import build_repo_snapshot
-from .report import render_markdown_report, save_report
+from .report import render_html_report, render_markdown_report, save_report
 from .tools import Finding, ProbeRecord, QAWorkspace
 
 # Load .env from the current directory before Typer reads envvar defaults.
@@ -141,6 +141,10 @@ def main(
         Path,
         typer.Option("--output", "-o", help="Markdown report output file."),
     ] = Path("ergo-report.md"),
+    html_report: Annotated[
+        bool,
+        typer.Option("--html/--no-html", help="Also write a self-contained HTML report next to the Markdown one."),
+    ] = True,
     check: Annotated[
         bool,
         typer.Option("--check", help="Verify the selected model backend is reachable, then exit."),
@@ -321,7 +325,20 @@ def main(
         result=result,
     )
     saved = save_report(output, md_content)
-    console.print(f"\n[green]Full report + curl reproducers saved to:[/green] [bold]{saved}[/bold]")
+    console.print(f"\n[green]Markdown report + curl reproducers saved to:[/green] [bold]{saved}[/bold]")
+
+    if html_report:
+        html_path = save_report(
+            output.with_suffix(".html"),
+            render_html_report(
+                repo_name=repo_path.name,
+                base_url=base_url,
+                snapshot=snapshot,
+                workspace=workspace,
+                result=result,
+            ),
+        )
+        console.print(f"[green]HTML report saved to:[/green] [bold]{html_path.resolve()}[/bold]")
 
 
 if __name__ == "__main__":
